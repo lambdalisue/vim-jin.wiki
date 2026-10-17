@@ -1,3 +1,5 @@
+English | [日本語](Tutorial-ja)
+
 This tutorial walks through vim-jin on a playground repository, from reading
 history to reshaping it. Each step names the keys to press and what you
 should see. `:help jin` holds the full reference.
@@ -153,7 +155,7 @@ Marks name the other side of an action that takes two.
 1. `:JinConflicts` lists the changes in conflict: the merge `tlkvzzqu`.
 2. Press `=m` on it. jj runs with vim-jin's merge tool, and a list with
    `C hello.py` opens.
-3. `<CR>` on it opens a tab: the French side on the left, the Japanese on the
+3. `<CR>` on it opens a tab: one greeting on the left, the other on the
    right, and between them the file with jj's conflict markers, to edit.
 4. In the middle, on the conflict, press `=h` to take the left side, `=l`
    the right, `=o` the base, or `=B` both. Or edit it by hand.

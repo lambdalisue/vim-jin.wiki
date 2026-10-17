@@ -1,3 +1,4 @@
 - [Home](Home)
 - [Tutorial](Tutorial)
+- [チュートリアル](Tutorial-ja)
 - [vim-jin-test](https://github.com/lambdalisue/vim-jin-test)
