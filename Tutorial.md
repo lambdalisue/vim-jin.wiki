@@ -1,0 +1,179 @@
+This tutorial walks through vim-jin on a playground repository, from reading
+history to reshaping it. Each step names the keys to press and what you
+should see. `:help jin` holds the full reference.
+
+## Before you start
+
+You need jj 0.46, Git, and Neovim 0.10+ or Vim 9.0.0067+ with `+lua`, with
+vim-jin installed by any plugin manager.
+
+Make the playground with
+[vim-jin-test](https://github.com/lambdalisue/vim-jin-test):
+
+```sh
+git clone https://github.com/lambdalisue/vim-jin-test
+cd vim-jin-test
+./setup.sh
+cd playground/repo
+nvim +JinLog            # or: vim +JinLog
+```
+
+The script makes the same repository for everyone, down to its change IDs,
+so this page can name them. If a step leaves the repository somewhere you did
+not mean, `=u` undoes the last operation; to start over, remove `playground`
+and run `./setup.sh` again.
+
+Every vim-jin view follows a few rules for its keys, and none of them moves
+the cursor:
+
+| Key | Does |
+| --- | --- |
+| `<CR>` | what the view is there for |
+| `<S-CR>` or `<C-CR>` | the next most common thing |
+| `o` + letter | open something in this window (`O` + letter: in a split) |
+| `=` + letter | change the repository |
+| `x`, `X` | mark a change, clear the marks |
+| `yy`, `YY` | yank change IDs, commit IDs |
+| `a`, `.`, `?` | pick an action by name, repeat it, list the view's actions |
+
+Press `?` in any view to see what it offers.
+
+## 1. Read the log
+
+`:JinLog` shows `jj log`, in your own log template. The working copy `@` is
+at the top, on the line of changes `royxmykx`, `znkkpsqq` and `kmkuslsw`
+(`topic`); off to the side, `tlkvzzqu` merges a French and a Japanese
+greeting, and is marked `×`: it holds a conflict.
+
+1. Move the cursor anywhere in the lines of `kmkuslsw`. All its lines are
+   highlighted: the cursor is on that change.
+2. Press `<CR>`. The change opens with `jj show`: its description and diff.
+3. Press `<C-o>` to come back, then `<S-CR>` (or `<C-CR>`) on the same
+   change: only its diff opens.
+4. Back in the log, press `os` to show the change in this window, or `Os` to
+   show it in a split.
+
+## 2. Follow a diff to the file
+
+In the diff of `kmkuslsw`:
+
+1. Put the cursor on an added line, `def goodbye(name):`, and press `<CR>`.
+   `hello.py` opens at that line, as it is in that change (`:JinFile`).
+2. In a show view, `op` and `oc` go to the parent and the child of the
+   change.
+
+## 3. Read a file's history
+
+1. `:JinFile hello.py` opens the file as it is in the working copy.
+2. Press `<CR>`: each line now shows the change that wrote it
+   (`:JinAnnotate`). The text stays highlighted as Python.
+3. On the line `def shout(name):`, press `<CR>`: the change that wrote it,
+   `royxmykx`, opens.
+4. Come back with `<C-o>`, and press `<S-CR>` on that line: the annotation
+   moves to the parent of that change, on the same line number. Pressing it
+   again and again walks back through the changes that touched the line.
+5. In the file view, `ol` shows the log of the changes that touched
+   `hello.py`.
+
+## 4. See how a change was rewritten
+
+`kmkuslsw` was described three times and edited once.
+
+1. In the log, on `kmkuslsw`, press `oe`. `:JinEvolog` lists its versions.
+2. On a version, press `<CR>`: `jj interdiff` shows how it differs from the
+   version before it, its description included. Where neither the files nor
+   the description changed, a grey note says so.
+3. `<S-CR>` shows the version itself.
+
+## 5. See what was done to the repository
+
+1. `:JinOpLog` lists every operation, newest first.
+2. `<CR>` on an operation shows what it changed (`jj op show`); the changes
+   it lists open with `<CR>` too.
+3. `<S-CR>` on an operation shows the log as it was right after it. That
+   view stays at that moment, and refuses to change anything.
+
+## 6. Look at the working copy
+
+1. `:JinStatus` lists what the working copy changes: `TODO.md` added,
+   `hello.py` modified. The line under the cursor is highlighted.
+2. `<CR>` on `hello.py` shows its diff; `of` opens the file itself.
+
+## 7. Describe and commit
+
+1. In the log, on the working copy `nlrtlrxv`, press `=d`. A description
+   buffer opens with jj's own draft.
+2. Write `feat: ask how they are` on the first line and `:w`. The
+   description is set; the log, read again, shows it.
+3. Press `=c` anywhere in the log: a buffer opens to commit the working
+   copy. Write a description, `:w`, and the working copy moves on to a new,
+   empty change.
+
+If an agent rewrote the description while your buffer was open, `:w` says
+so instead of overwriting it; `:e!` reads it again.
+
+## 8. Reshape the line of changes
+
+Marks name the other side of an action that takes two.
+
+1. On `royxmykx` (feat: greet loudly), press `x`. Its lines are marked in
+   every view of the repository.
+2. On `znkkpsqq` (docs: add notes), press `=s`: it is squashed into the
+   marked change, both descriptions kept. The mark goes away once jj
+   succeeded.
+3. Press `=u` and confirm, to undo it.
+4. Mark `uyznsvlq` (feat: greet in French) with `x`, then on `kmkuslsw`
+   press `=r`: it is rebased, with the working copy on top of it, onto the
+   marked change. `=u` undoes it.
+5. `:JinArrange` lists the line of changes, newest first, one per line.
+   Move the lines into another order (`dd` and `p`), then `:w`: the
+   changes are rebased into that order. `=u` undoes one rebase at a time;
+   `:JinOpLog` and `=R` on the operation before take it all back.
+
+`=n` creates a change on top (a merge, with marks), `=e` edits a change,
+`=a` abandons one after asking, and `a` lists the rest, such as
+`rebase:after` or `new:before`.
+
+## 9. Split a change in the editor
+
+1. On `kmkuslsw`, press `=S`. jj runs with vim-jin's diff editor, and a list
+   of the files the change touches opens.
+2. `<CR>` on `hello.py` opens its two sides in a new tab, in diff mode: the
+   left read-only, the right what goes into the first change.
+3. Edit the right side to keep only part of the change, `:w`, and go back to
+   the list.
+4. `ZZ` hands jj the result; `ZQ` leaves the change as it was. `=h` on a
+   file takes the left side: none of its change goes first.
+
+`=E` edits a change's diff the same way, and `squash:interactive`, from
+`a`, squashes only what you leave on the right.
+
+## 10. Resolve a conflict
+
+1. `:JinConflicts` lists the changes in conflict: the merge `tlkvzzqu`.
+2. Press `=m` on it. jj runs with vim-jin's merge tool, and a list with
+   `C hello.py` opens.
+3. `<CR>` on it opens a tab: the French side on the left, the Japanese on the
+   right, and between them the file with jj's conflict markers, to edit.
+4. In the middle, on the conflict, press `=h` to take the left side, `=l`
+   the right, `=o` the base, or `=B` both. Or edit it by hand.
+5. `:w`, then `ZZ` in the list. The merge is no longer in conflict.
+
+## 11. Bookmarks and workspaces
+
+1. `:JinBookmark` lists `main`, pushed to `origin` and in step with it, and
+   `topic`, which is not pushed.
+2. Mark a change in the log with `x`, then on `topic` press `=M`: the
+   bookmark moves to the marked change. `=x` deletes a bookmark, `=t` and
+   `=T` track and untrack a remote one.
+3. `:JinWorkspace` lists `default` and `second`. `<CR>` changes the tab
+   page's directory to a workspace's root; `=U` updates one another
+   workspace left stale.
+
+## Where to go next
+
+- `:help jin` covers every command, view, action and key.
+- Map any action yourself with `<Plug>(jin-action-{name})`; `?` in a view
+  lists the names.
+- Statusline components, such as the change and state of the working copy,
+  are under `:help jin-components`.
