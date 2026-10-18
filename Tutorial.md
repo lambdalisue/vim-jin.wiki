@@ -9,6 +9,15 @@ should see. `:help jin` holds the full reference.
 You need jj 0.46, Git, and Neovim 0.10+ or Vim 9.0.0067+ with `+lua`, with
 vim-jin installed by any plugin manager.
 
+The statusline of a view and its detail panel draw icons from a
+[Nerd Font](https://www.nerdfonts.com/) (v3) by default. If the font of
+your terminal or GUI is not one, choose plain Unicode symbols or ASCII
+instead:
+
+```vim
+let g:jin_glyph_preset = 'unicode'  " or 'ascii'
+```
+
 Make the playground with
 [vim-jin-test](https://github.com/lambdalisue/vim-jin-test):
 
@@ -25,8 +34,12 @@ so this page can name them. If a step leaves the repository somewhere you did
 not mean, `=u` undoes the last operation; to start over, remove `playground`
 and run `./setup.sh` again.
 
-Every vim-jin view follows a few rules for its keys, and none of them moves
-the cursor:
+Every vim-jin view follows a few rules for its keys, and none of them
+changes what the key means in Vim: `o`, `=` and `x` would edit text, which a
+view has no use for, while `yy` still yanks, `K` still looks up what is
+under the cursor, `]]` still goes to the next section, and `<CR>` goes to
+what the line names, as in the quickfix window. `a`, `.` and `?` are the
+deliberate exceptions:
 
 | Key | Does |
 | --- | --- |
@@ -36,6 +49,8 @@ the cursor:
 | `=` + letter | change the repository |
 | `x`, `X` | mark a change, clear the marks |
 | `yy`, `YY` | yank change IDs, commit IDs |
+| `K` | hide or show the detail panel |
+| `]]`, `[[` | go to the next or the previous block |
 | `a`, `.`, `?` | pick an action by name, repeat it, list the view's actions |
 
 Press `?` in any view to see what it offers.
@@ -48,12 +63,30 @@ Press `?` in any view to see what it offers.
 a French and a Japanese greeting, and is marked `×`: it holds a conflict.
 
 1. Move the cursor anywhere in the lines of `kmkuslsw`. All its lines are
-   highlighted: the cursor is on that change.
-2. Press `<CR>`. The change opens with `jj show`: its description and diff.
-3. Press `<C-o>` to come back, then `<S-CR>` (or `<C-CR>`) on the same
+   highlighted: the cursor is on that change. The statusline names it, the
+   part of its ID jj highlights in color.
+2. A panel is docked at the bottom of the window. It tells more of the
+   change than its lines do: its whole description, its change and commit
+   IDs, its author and when, its bookmark `topic`, and the file it changes,
+   `hello.py`, with the lines it adds and removes. Move the cursor to
+   another change: the panel stays, and only what it tells changes.
+3. Press `K`: the panel goes away in this window, whichever change or view
+   it shows, until `K` again. "Press K to hide", at the bottom right of the
+   panel, reminds you of the key.
+4. Press `]]` and `[[`: the cursor goes to the next or the previous change,
+   `3]]` three changes on, and `<C-o>` takes it back.
+5. On `kmkuslsw`, press `<CR>`. The change opens with `jj show`: its
+   description and diff.
+6. Press `<C-o>` to come back, then `<S-CR>` (or `<C-CR>`) on the same
    change: only its diff opens.
-4. Back in the log, press `os` to show the change in this window, or `Os` to
+7. Back in the log, press `os` to show the change in this window, or `Os` to
    show it in a split.
+
+Some terminals do not tell Shift+Enter or Ctrl+Enter from Enter, or are set
+up to send something else for them, such as Esc and then CR; the view then
+gets `<CR>`, not `<S-CR>`. vim-jin maps both `<S-CR>` and `<C-CR>`, as a
+terminal may pass on only one of them. If neither reaches Vim, the `o` key
+of the same action does the same: `od` in the log.
 
 ## 2. Follow a diff to the file
 
@@ -61,27 +94,49 @@ In the diff of `kmkuslsw`:
 
 1. Put the cursor on an added line, `def goodbye(name):`, and press `<CR>`.
    `hello.py` opens at that line, as it is in that change (`:JinFile`).
-2. In a show view, `op` and `oc` go to the parent and the child of the
-   change.
+2. Come back with `<C-o>`, and press `oc` on the same line: the child of
+   the change, the working copy `nlrtlrxv`, is shown, the cursor still on
+   `def goodbye(name):` of `hello.py`. `op` goes to the parent the same way,
+   back to `kmkuslsw`.
+3. `]]` and `[[` go between the header of the change and its files.
 
 ## 3. Read a file's history
 
 1. `:JinFile hello.py` opens the file as it is in the working copy.
 2. Press `<CR>`: each line now shows the change that wrote it
-   (`:JinAnnotate`). The text stays highlighted as Python.
-3. On the line `def shout(name):`, press `<CR>`: the change that wrote it,
+   (`:JinAnnotate`). The text stays highlighted as Python, and the panel at
+   the bottom tells what the change of the cursor line is about.
+3. Put the cursor on the line `def shout(name):`. Every line `royxmykx`
+   wrote is highlighted with it. `]]` and `[[` go from one run of lines one
+   change wrote to the next.
+4. On `def shout(name):`, press `<CR>`: the change that wrote it,
    `royxmykx`, opens.
-4. Come back with `<C-o>`, and press `<S-CR>` on that line: the annotation
+5. Come back with `<C-o>`, and press `<S-CR>` on that line: the annotation
    moves to the parent of that change, on the same line number. Pressing it
-   again and again walks back through the changes that touched the line.
-5. In the file view, `ol` shows the log of the changes that touched
+   again and again walks back through the changes that touched the line,
+   until `qpvuntsm`, which added the file: there it says so and stays.
+6. In the file view, `ol` shows the log of the changes that touched
    `hello.py`.
+
+A change with several parents has more than one way back. The merge
+`tlkvzzqu` has two:
+
+1. `:JinFile -r tlkvzzqu hello.py` opens the file as the merge holds it,
+   conflict markers included.
+2. Press `op`. A pick lists the two parents, `uyznsvlq` (feat: greet in
+   French) and `xtnwkqum` (feat: greet in Japanese), as the log does.
+3. On `uyznsvlq`, press `<CR>`: `hello.py` opens as it is in that change,
+   on the line the cursor was on. `<S-CR>` in the pick shows the change
+   instead. `oc` in an annotation of a change with several children picks
+   the same way.
 
 ## 4. See how a change was rewritten
 
 `kmkuslsw` was described three times and edited once.
 
-1. In the log, on `kmkuslsw`, press `oe`. `:JinEvolog` lists its versions.
+1. In the log, on `kmkuslsw`, press `oe`. `:JinEvolog` lists its versions;
+   the panel tells which operation made the one under the cursor, and by
+   which command.
 2. On a version, press `<CR>`: `jj interdiff` shows how it differs from the
    version before it, its description included. Where neither the files nor
    the description changed, a grey note says so.
@@ -89,7 +144,9 @@ In the diff of `kmkuslsw`:
 
 ## 5. See what was done to the repository
 
-1. `:JinOpLog` lists every operation, newest first.
+1. `:JinOpLog` lists every operation, newest first. The panel tells the
+   command that ran the one under the cursor, and how many changes it
+   added, rewrote and abandoned.
 2. `<CR>` on an operation shows what it changed (`jj op show`); the changes
    it lists open with `<CR>` too.
 3. `<S-CR>` on an operation shows the log as it was right after it. That
@@ -98,7 +155,8 @@ In the diff of `kmkuslsw`:
 ## 6. Look at the working copy
 
 1. `:JinStatus` lists what the working copy changes: `TODO.md` added,
-   `hello.py` modified. The line under the cursor is highlighted.
+   `hello.py` modified. The line under the cursor is highlighted, and on
+   a file, the panel tells the lines it adds and removes.
 2. `<CR>` on `hello.py` shows its diff; `of` opens the file itself.
 
 ## 7. Describe and commit
@@ -164,7 +222,8 @@ Marks name the other side of an action that takes two.
 ## 11. Bookmarks and workspaces
 
 1. `:JinBookmark` lists `main`, pushed to `origin` and in step with it, and
-   `topic`, which is not pushed.
+   `topic`, which is not pushed. The panel tells the change a bookmark
+   points to, and how it stands against its remote.
 2. Mark a change in the log with `x`, then on `topic` press `=M`: the
    bookmark moves to the marked change. `=x` deletes a bookmark, `=t` and
    `=T` track and untrack a remote one.
@@ -177,5 +236,14 @@ Marks name the other side of an action that takes two.
 - `:help jin` covers every command, view, action and key.
 - Map any action yourself with `<Plug>(jin-action-{name})`; `?` in a view
   lists the names.
-- Statusline components, such as the change and state of the working copy,
-  are under `:help jin-components`.
+- The detail panel starts hidden with `let g:jin_detail = v:false`, docks
+  at the top, at the right, or out of the cursor's way with
+  `g:jin_detail_position`, and takes as many rows, or as large a part of
+  the window, as `g:jin_detail_height` says, or `g:jin_log_detail_height`
+  and the like for one view; see `:help jin-detail`.
+- Each glyph can be set on its own with `g:jin_glyphs`; `:help jin-glyphs`
+  names them.
+- A view draws its own statusline; `b:jin_title` holds the jj command of a
+  buffer, for a statusline or a tabline of your own. Statusline
+  components, such as the change and state of the working copy, are under
+  `:help jin-components`.
