@@ -51,7 +51,7 @@ nvim +JinLog            # または vim +JinLog
 3. `]]` / `[[` → 次 / 前の change へ
 4. `<CR>` → `jj show`（説明文＋diff）
 5. `<C-o>` で戻って `<S-CR>` → diff だけ
-6. `os` / `Os` → このウィンドウ / 分割で開く
+6. `<C-o>` で log に戻って `os` → このウィンドウで開く（`Os` なら分割で）
 
 > [!NOTE]
 > `<S-CR>` が効かない端末では `<C-CR>` を。どちらも駄目なら同じ操作の `o` キー（log なら `od`）が使えます。
@@ -60,14 +60,15 @@ nvim +JinLog            # または vim +JinLog
 
 ## 2. diff からファイルへ
 
-`kmkuslsw` の diff で試します。
+`:JinLog` の `kmkuslsw` で `<CR>` を押して diff を開き、その上で試します。
 
 ![diff の行を書いた change がパネルに出る](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/02-diff.png)
 
 1. `def shout(name):` にカーソル → パネルにその行を書いた `royxmykx`
-2. `def goodbye(name):` で `oc` → 子 `nlrtlrxv` の diff が同じ行で開く（`op` で親へ戻る）
-3. `def goodbye(name):` で `<CR>` → その時点の `hello.py` がその行で開く（`:JinFile`）
-4. `<C-o>` で diff に戻り、`]]` / `[[` → change の見出しとファイルの間を移動
+2. `def goodbye(name):` で `oc` → 子 `nlrtlrxv` の diff が同じ行で開く
+3. `op` → 親の `kmkuslsw` の diff に戻る
+4. `def goodbye(name):` で `<CR>` → その時点の `hello.py` がその行で開く（`:JinFile`）
+5. `<C-o>` で diff に戻り、`]]` / `[[` → change の見出しとファイルの間を移動
 
 ## 3. ファイルの履歴を読む
 
@@ -95,9 +96,9 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 
 `kmkuslsw` は説明文を3回、中身を1回書き換えてあります。
 
-1. log の `kmkuslsw` で `oe` → 版の一覧（`:JinEvolog`）
+1. `:JinLog` の `kmkuslsw` で `oe` → 版の一覧（`:JinEvolog`）
 2. `<CR>` → 1つ前の版との差分（`jj interdiff`）
-3. `<S-CR>` → その版そのもの
+3. `<C-o>` で戻って `<S-CR>` → その版そのもの
 
 ![:JinEvolog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/05-evolog.png)
 
@@ -105,7 +106,7 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 
 1. `:JinOpLog` → 操作の一覧（新しい順）
 2. `<CR>` → その操作で何が変わったか（`jj op show`）
-3. `<S-CR>` → その操作の直後の log
+3. `<C-o>` で戻って `<S-CR>` → その操作の直後の log
 
 ![:JinOpLog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/06-oplog.png)
 
@@ -114,28 +115,33 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 ## 6. working copy を見る
 
 1. `:JinStatus` → 追加された `TODO.md` と変更された `hello.py`
-2. `hello.py` で `<CR>` → diff、`of` → ファイル
+2. `hello.py` で `<CR>` → diff
+3. `<C-o>` で戻って `of` → ファイル
 
 ![:JinStatus](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/07-status.png)
 
 ## 7. 説明文を書き、commit する
 
-1. log の `nlrtlrxv` で `=d` → 説明文バッファ
-2. `feat: ask how they are` と書いて `:w`
-3. `=c` → commit 用バッファ。書いて `:w` すると新しい空の change へ
+1. `:JinLog` の `nlrtlrxv` で `=d` → 説明文バッファ
+2. 1行目に `feat: ask how they are` と書いて `:w`、`<C-o>` で log に戻る
+3. `=c` → commit 用バッファ。`:w` して `<C-o>` で戻ると、working copy は新しい空の change に移っている
+
+> [!WARNING]
+> バッファは log と同じウィンドウに開きます。`:wq` だと Vim ごと終了するので、`:w` してから `<C-o>` で戻ってください。
 
 > [!NOTE]
 > 開いている間に他所で説明文が書き換えられたら、`:w` は上書きせずに知らせます。`:e!` で読み直せます。
 
 ## 8. change を組み替える
 
-相手の change は `x` で mark して指します。
+log で試します。相手の change は `x` で mark して指します。
 
 1. `royxmykx` で `x` → mark
 2. `znkkpsqq` で `=s` → mark した change へ squash
-3. `=u` → 取り消し
-4. `uyznsvlq` を `x` して `kmkuslsw` で `=r` → mark の上へ rebase
-5. `:JinArrange` → 1行1 change。行を入れ替えて `:w` でその順に rebase
+3. `=u` → 確認に `y` で答えて取り消し
+4. `uyznsvlq` を `x` して `kmkuslsw` で `=r` → mark の上へ rebase（衝突が出ます）
+5. `=u` → `y` で取り消し
+6. `:JinArrange` → 1行1 change。`znkkpsqq` の行で `ddp` と `royxmykx` と入れ替え、`:w` でその順に rebase。`<C-o>` で戻る
 
 > [!TIP]
 > ほかに `=n`（new、mark があれば merge）、`=e`（edit）、`=a`（abandon）。残りは `a` で一覧できます。
@@ -144,10 +150,11 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 
 ## 9. change を分ける
 
-1. `kmkuslsw` で `=S` → 触れたファイルの一覧
+1. log の `kmkuslsw` で `=S` → 触れたファイルの一覧
 2. `hello.py` で `<CR>` → 新しいタブで左右の diff（右が1つ目の change に入る内容）
-3. 右を書き換えて `:w`、一覧に戻る
-4. `ZZ` → 確定、`ZQ` → 中止
+3. 右側で `def goodbye(name):` の2行を消して `:w`、`:tabclose` で一覧に戻る
+4. `ZZ` → 確定（`ZQ` なら中止）
+5. `:JinLog` → `kmkuslsw` が2つに分かれている
 
 ![diff editor（左: 元、右: 1つ目の change）](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/10-split-diff.png)
 
@@ -158,20 +165,20 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 1. `:JinConflicts` → 衝突を抱えた `tlkvzzqu`
 2. `=m` → `C hello.py` の一覧
 3. `<CR>` → 左・右・真ん中（編集用）のタブ
-4. 衝突の上で `=h` 左 / `=l` 右 / `=o` 元 / `=B` 両方
-5. `:w` して一覧で `ZZ`
+4. 真ん中の `<<<<<<<` の行にカーソルを置き、`=h` 左 / `=l` 右 / `=o` 元 / `=B` 両方のどれかを取る
+5. `:w`、`:tabclose` で一覧に戻って `ZZ`
 
 ![merge tool（左・真ん中・右）](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/11-merge-diff.png)
 
 ## 11. ブックマークとワークスペース
 
-- `:JinBookmark` → `main`（同期済み）と `topic`（未 push）
-  - `=M` mark した change へ移動 / `=x` 削除 / `=t` `=T` 追跡の開始 / 終了
+1. `:JinBookmark` → `main`（同期済み）と `topic`（未 push）
+2. `:JinLog` の `nlrtlrxv` で `x`、`:JinBookmark` の `topic` で `=M` → `topic` が `nlrtlrxv` へ移る
+3. `:JinWorkspace` → `default` と `second`。`second` で `<CR>` → タブの cwd がそのルートへ
 
-  ![:JinBookmark](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/12-bookmark.png)
+![:JinBookmark](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/12-bookmark.png)
 
-- `:JinWorkspace` → `default` と `second`
-  - `<CR>` タブの cwd をそのルートへ / `=U` 古くなったワークスペースを更新
+<sub>ほかに `=x` でブックマークを削除、`=t` / `=T` でリモートの追跡の開始 / 終了、`=U` で古くなったワークスペースの更新。</sub>
 
 ## この先は
 
