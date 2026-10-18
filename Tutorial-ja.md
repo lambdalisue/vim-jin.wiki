@@ -1,18 +1,8 @@
 [English](Tutorial) | 日本語
 
-練習用のリポジトリを使って、vim-jin で履歴を読むところから書き換えるところまでを一通りたどるチュートリアルです。各手順で、押すキーと、そのとき見えるものを書いています。すべての機能の説明は `:help jin` にあります。
+練習用リポジトリで、vim-jin を使った履歴の閲覧から書き換えまでを一通り試します。
 
-## 始める前に
-
-jj 0.46 と Git、それに Neovim 0.10 以降か、`+lua` 付きの Vim 9.0.0067 以降が必要です。vim-jin は、お好みのプラグインマネージャで入れてください。
-
-view のステータスラインと詳細パネルは、既定では [Nerd Font](https://www.nerdfonts.com/)（v3）のアイコンで描かれます。端末や GUI のフォントが Nerd Font でなければ、普通の Unicode の記号か ASCII に切り替えてください。
-
-```vim
-let g:jin_glyph_preset = 'unicode'  " または 'ascii'
-```
-
-練習用のリポジトリを [vim-jin-test](https://github.com/lambdalisue/vim-jin-test) で作ります。
+## 準備
 
 ```sh
 git clone https://github.com/lambdalisue/vim-jin-test
@@ -22,128 +12,171 @@ cd playground/repo
 nvim +JinLog            # または vim +JinLog
 ```
 
-このスクリプトは、誰が動かしても change ID まで同じリポジトリを作ります。そのため、このページでは change を ID で名指しします。手順の途中で思わぬ状態になったら、`=u` で直前の操作を取り消せます。最初からやり直すときは、`playground` を消して `./setup.sh` をもう一度動かしてください。
+> [!NOTE]
+> 必要なもの: jj 0.46、Git、Neovim 0.10+ または `+lua` 付き Vim 9.0.0067+
+>
+> Nerd Font がなければ `let g:jin_glyph_preset = 'unicode'`（または `'ascii'`）
 
-vim-jin の view のキーは、どれも次の決まりに沿っていて、Vim でのキーの意味を変えるものはありません。`o`、`=`、`x` はテキストを書き換えるキーなので、読み取り専用の view では本来使い道がありません。`yy` は yank のまま、`K` はカーソルの下のものを調べるまま、`]]` は次のセクションへ移るままで、`<CR>` は quickfix ウィンドウと同じく行が指す先へ移ります。`a`、`.`、`?` だけは、あえて例外にしています。
+> [!TIP]
+> 失敗したら `=u` で取り消せます。最初からやり直すなら `playground` を消して `./setup.sh`。
+
+<sub>`setup.sh` は change ID まで同じリポジトリを作るので、以下では change を ID で指します。</sub>
+
+### キーの決まり
 
 | キー | 働き |
 | --- | --- |
-| `<CR>` | その view が主に使われる操作 |
-| `<S-CR>` か `<C-CR>` | その次によく使われる操作 |
-| `o` ＋文字 | 行が指すものを、このウィンドウで開く（`O` ＋文字なら分割して開く） |
-| `=` ＋文字 | リポジトリを書き換える |
-| `x`、`X` | change に mark を付ける、mark をすべて外す |
-| `yy`、`YY` | change ID、commit ID を yank する |
-| `K` | 詳細パネルを隠す、また出す |
-| `]]`、`[[` | 次の、または前のまとまりへ移る |
-| `a`、`.`、`?` | action を名前で選ぶ、それを繰り返す、その view の action を一覧する |
+| `<CR>` | その view の主な操作 |
+| `<S-CR>` / `<C-CR>` | 次によく使う操作 |
+| `o`＋文字 / `O`＋文字 | 開く / 分割して開く |
+| `=`＋文字 | リポジトリを書き換える |
+| `x` / `X` | mark を付ける / すべて外す |
+| `yy` / `YY` | change ID / commit ID を yank |
+| `K` | 詳細パネルを隠す / 出す |
+| `]]` / `[[` | 次 / 前のまとまりへ |
+| `a` / `.` / `?` | action を名前で選ぶ / 繰り返す / 一覧する |
 
-どの view でも、`?` を押すとその view でできることが分かります。
+迷ったら `?` で、その view でできることが一覧できます。
+
+<sub>Vim でのキーの意味は変えていません（`a` `.` `?` を除く）。`o` `=` `x` は読み取り専用の view では本来使い道のないキーです。</sub>
 
 ## 1. log を読む
 
-`:JinLog` は、あなたの log テンプレートのまま `jj log` を表示します。一番上が working copy の `@`（`nlrtlrxv`）で、その下に `kmkuslsw`（`topic`）、`znkkpsqq`、`royxmykx` と、親の change が順に並びます。脇にある `tlkvzzqu` は、フランス語と日本語の挨拶を merge した change で、衝突を抱えているので `×` が付いています。
+一番上が working copy の `nlrtlrxv`、その下に `kmkuslsw`（`topic`）、`znkkpsqq`、`royxmykx` と親が並びます。
 
-1. `kmkuslsw` の行のどこかにカーソルを置きます。その change の行がまとめて強調され、カーソルがその change の上にあることが分かります。ステータスラインにもその change が出て、jj が強調する ID の部分が色付きで表示されます。
-2. ウィンドウの下端には、パネルが付いています。行に収まらない change の中身がここに出ます。説明文の全体、change ID と commit ID、作者と日時、ブックマークの `topic`、それに変更したファイル `hello.py` と、その追加・削除の行数です。カーソルを別の change へ動かしても、パネルはそのままで、中身だけが変わります。
-3. `K` を押すと、このウィンドウのパネルが消えます。どの change、どの view を表示していても、もう一度 `K` を押すまで消えたままです。パネルの右下にある「Press K to hide」が、このキーを教えてくれます。
-4. `]]` と `[[` を押すと、カーソルが次の、または前の change へ移ります。`3]]` なら3つ先へ移り、`<C-o>` で元の場所に戻れます。
-5. `kmkuslsw` の上で `<CR>` を押します。`jj show` で、その change の説明文と diff が開きます。
-6. `<C-o>` で戻り、同じ change の上で `<S-CR>`（か `<C-CR>`）を押します。今度は diff だけが開きます。
-7. log に戻り、`os` を押すとこのウィンドウで、`Os` を押すと分割したウィンドウで、その change が開きます。
+![:JinLog と詳細パネル](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/01-log.png)
 
-端末によっては、Shift+Enter や Ctrl+Enter を Enter と区別しなかったり、Esc と CR を送るような別の設定がされていたりします。そのとき view に届くのは `<S-CR>` ではなく `<CR>` です。端末がどちらか一方しか伝えないことがあるので、vim-jin は `<S-CR>` と `<C-CR>` の両方に割り当てています。どちらも Vim に届かなければ、同じ操作の `o` のキーが使えます。log なら `od` です。
+1. `kmkuslsw` にカーソル → 下端のパネルに説明文・ID・作者・変更ファイルなど
+2. `K` → パネルを隠す / 出す
+3. `]]` / `[[` → 次 / 前の change へ
+4. `<CR>` → `jj show`（説明文＋diff）
+5. `<C-o>` で戻って `<S-CR>` → diff だけ
+6. `os` / `Os` → このウィンドウ / 分割で開く
 
-## 2. diff からファイルへたどる
+> [!NOTE]
+> `<S-CR>` が効かない端末では `<C-CR>` を。どちらも駄目なら同じ操作の `o` キー（log なら `od`）が使えます。
 
-`kmkuslsw` の diff で、次を試します。
+<sub>脇の `tlkvzzqu` はフランス語と日本語の挨拶を merge した change で、衝突を抱えているので `×` が付いています。</sub>
 
-1. 変わっていない行 `def shout(name):` にカーソルを置きます。パネルには、その行を最後に書いた change `royxmykx`（feat: greet loudly）と、`hello.py` の追加・削除の行数が出ます。足された行 `def goodbye(name):` に移ると、その行を書いた `kmkuslsw` 自身に変わります。
-2. 足された行 `def goodbye(name):` で `<CR>` を押します。その change の時点の `hello.py` が、その行で開きます（`:JinFile`）。
-3. `<C-o>` で戻り、同じ行で `oc` を押します。その change の子である working copy の `nlrtlrxv` が開き、カーソルは `hello.py` の `def goodbye(name):` に留まったままです。`op` を押すと、同じように親の `kmkuslsw` へ戻れます。
-4. `]]` と `[[` で、change の見出しと、各ファイルの間を移れます。
+## 2. diff からファイルへ
+
+`kmkuslsw` の diff で試します。
+
+![diff の行を書いた change がパネルに出る](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/02-diff.png)
+
+1. `def shout(name):` にカーソル → パネルにその行を書いた `royxmykx`
+2. `def goodbye(name):` で `oc` → 子 `nlrtlrxv` の diff が同じ行で開く（`op` で親へ戻る）
+3. `def goodbye(name):` で `<CR>` → その時点の `hello.py` がその行で開く（`:JinFile`）
+4. `<C-o>` で diff に戻り、`]]` / `[[` → change の見出しとファイルの間を移動
 
 ## 3. ファイルの履歴を読む
 
-1. `:JinFile hello.py` で、working copy の時点のファイルが開きます。
-2. `<CR>` を押すと、各行の前に、その行を書いた change が並びます（`:JinAnnotate`）。本文は Python としてハイライトされたままで、下端のパネルには、カーソルのある行の change の中身が出ます。
-3. `def shout(name):` の行にカーソルを置きます。`royxmykx` が書いた行が、まとめて強調されます。`]]` と `[[` で、1つの change が書いた行のまとまりから、次のまとまりへ移れます。
-4. `def shout(name):` の行で `<CR>` を押すと、その行を書いた change `royxmykx` が開きます。
-5. `<C-o>` で戻り、同じ行で `<S-CR>` を押すと、その change の親の時点の annotate に、同じ行番号のまま移ります。繰り返し押すと、その行に手を入れた change を遡っていけます。ファイルを追加した `qpvuntsm` まで来ると、そう伝えて、そこに留まります。
-6. ファイルの view では、`ol` で `hello.py` に手を入れた change の log が開きます。
+1. `:JinFile hello.py` → working copy のファイル
+2. `<CR>` → 各行にその行を書いた change が並ぶ（`:JinAnnotate`）
+3. `def shout(name):` で `<CR>` → `royxmykx` が開く
+4. `<C-o>` で戻って `<S-CR>` → 親の時点の annotate へ。繰り返すと遡れる
+5. `ol` → `hello.py` に手を入れた change の log
 
-親が複数ある change では、遡る先も複数あります。merge の `tlkvzzqu` には2つあります。
+![:JinAnnotate](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/03-annotate.png)
 
-1. `:JinFile -r tlkvzzqu hello.py` で、merge の時点のファイルが、衝突マーカーごと開きます。
-2. `op` を押します。2つの親、`uyznsvlq`（feat: greet in French）と `xtnwkqum`（feat: greet in Japanese）が、log と同じ形で並ぶ pick が開きます。
-3. `uyznsvlq` の上で `<CR>` を押すと、その change の時点の `hello.py` が、元のカーソルの行で開きます。pick で `<S-CR>` を押すと、代わりにその change が開きます。子が複数ある change の annotate で `oc` を押したときも、同じように選べます。
+<sub>同じ change が書いた行はまとめて強調され、`]]` / `[[` でまとまりごとに移れます。遡りはファイルを追加した `qpvuntsm` で止まります。</sub>
 
-## 4. change が書き換えられた経緯を見る
+merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選びます。
 
-`kmkuslsw` は、説明文を3回書き直し、中身を1回書き換えてあります。
+1. `:JinFile -r tlkvzzqu hello.py` → 衝突マーカーごと開く
+2. `op` → 親 `uyznsvlq` と `xtnwkqum` から選ぶ pick
+3. `uyznsvlq` で `<CR>` → その時点の `hello.py`（`<S-CR>` なら change）
 
-1. log の `kmkuslsw` の上で `oe` を押すと、`:JinEvolog` がその版の一覧を出します。パネルには、カーソルのある版をどの操作が、どのコマンドで作ったかが出ます。
-2. 版の上で `<CR>` を押すと、`jj interdiff` が、1つ前の版との違いを説明文も含めて表示します。ファイルも説明文も変わっていない版では、灰色の注記でそう伝えます。
-3. `<S-CR>` を押すと、その版そのものが開きます。
+![親を選ぶ pick](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/04-pick.png)
 
-## 5. リポジトリに何が行われたかを見る
+<sub>子が複数あるときの `oc` も同じです。</sub>
 
-1. `:JinOpLog` は、すべての操作を新しい順に並べます。パネルには、カーソルのある操作を走らせたコマンドと、その操作で追加、書き換え、破棄された change の数が出ます。
-2. 操作の上で `<CR>` を押すと、その操作で何が変わったかが開きます（`jj op show`）。そこに並ぶ change も `<CR>` で開けます。
-3. 操作の上で `<S-CR>` を押すと、その操作の直後の log が開きます。この view はその時点に留まり、書き換える操作は受け付けません。
+## 4. change の書き換えの経緯
+
+`kmkuslsw` は説明文を3回、中身を1回書き換えてあります。
+
+1. log の `kmkuslsw` で `oe` → 版の一覧（`:JinEvolog`）
+2. `<CR>` → 1つ前の版との差分（`jj interdiff`）
+3. `<S-CR>` → その版そのもの
+
+![:JinEvolog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/05-evolog.png)
+
+## 5. 操作の履歴
+
+1. `:JinOpLog` → 操作の一覧（新しい順）
+2. `<CR>` → その操作で何が変わったか（`jj op show`）
+3. `<S-CR>` → その操作の直後の log
+
+![:JinOpLog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/06-oplog.png)
+
+<sub>過去の log は読み取り専用で、書き換える操作は受け付けません。</sub>
 
 ## 6. working copy を見る
 
-1. `:JinStatus` は、working copy の変更を並べます。`TODO.md` が追加され、`hello.py` が変更されています。カーソルのある行が強調され、ファイルの行ではパネルにその追加・削除の行数が出ます。
-2. `hello.py` の上で `<CR>` を押すとその diff が、`of` を押すとファイルそのものが開きます。
+1. `:JinStatus` → 追加された `TODO.md` と変更された `hello.py`
+2. `hello.py` で `<CR>` → diff、`of` → ファイル
+
+![:JinStatus](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/07-status.png)
 
 ## 7. 説明文を書き、commit する
 
-1. log の working copy `nlrtlrxv` の上で `=d` を押すと、jj の下書きが入った説明文バッファが開きます。
-2. 1行目に `feat: ask how they are` と書いて `:w` します。説明文が付き、読み直された log にも表示されます。
-3. log のどこかで `=c` を押すと、working copy を commit するためのバッファが開きます。説明文を書いて `:w` すると、working copy は新しい空の change へ移ります。
+1. log の `nlrtlrxv` で `=d` → 説明文バッファ
+2. `feat: ask how they are` と書いて `:w`
+3. `=c` → commit 用バッファ。書いて `:w` すると新しい空の change へ
 
-バッファを開いている間に、エージェントなどが説明文を書き換えていた場合、`:w` は上書きせずにそう伝えます。`:e!` で読み直せます。
+> [!NOTE]
+> 開いている間に他所で説明文が書き換えられたら、`:w` は上書きせずに知らせます。`:e!` で読み直せます。
 
-## 8. change の並びを組み替える
+## 8. change を組み替える
 
-2つの change を相手に取る操作では、mark でもう一方を指します。
+相手の change は `x` で mark して指します。
 
-1. `royxmykx`（feat: greet loudly）の上で `x` を押します。その change の行が、リポジトリのどの view でも mark 付きで表示されます。
-2. `znkkpsqq`（docs: add notes）の上で `=s` を押すと、mark を付けた change に squash されます。両方の説明文は残ります。jj が成功すると mark は外れます。
-3. `=u` を押して確認に答えると、取り消せます。
-4. `uyznsvlq`（feat: greet in French）に `x` で mark を付け、`kmkuslsw` の上で `=r` を押します。`kmkuslsw` が、その上に載った working copy ごと、mark を付けた change の上へ rebase されます。`=u` で取り消せます。
-5. `:JinArrange` は、change の並びを新しい順に1行1件で並べます。行を入れ替えて（`dd` と `p` など）`:w` すると、その順に change が rebase されます。`=u` は rebase を1回ずつ取り消します。まとめて戻すときは、`:JinOpLog` で並べ替える前の操作の上で `=R` を押します。
+1. `royxmykx` で `x` → mark
+2. `znkkpsqq` で `=s` → mark した change へ squash
+3. `=u` → 取り消し
+4. `uyznsvlq` を `x` して `kmkuslsw` で `=r` → mark の上へ rebase
+5. `:JinArrange` → 1行1 change。行を入れ替えて `:w` でその順に rebase
 
-このほか、`=n` で上に新しい change を作り（mark があれば merge になります）、`=e` で change を working copy にし、`=a` で確認のうえ change を捨てられます。`rebase:after` や `new:before` などの残りの操作は、`a` で一覧できます。
+> [!TIP]
+> ほかに `=n`（new、mark があれば merge）、`=e`（edit）、`=a`（abandon）。残りは `a` で一覧できます。
 
-## 9. エディタで change を分ける
+<sub>`:JinArrange` の後の `=u` は rebase を1回ずつ戻します。まとめて戻すなら `:JinOpLog` で並べ替え前の操作に `=R`。</sub>
 
-1. `kmkuslsw` の上で `=S` を押します。jj が vim-jin の diff editor で動き、その change が触れたファイルの一覧が開きます。
-2. `hello.py` の上で `<CR>` を押すと、新しいタブに左右の版が diff モードで開きます。左は読み取り専用で、右が1つ目の change に入る内容です。
-3. 右側を、change の一部だけが残るように書き換えて `:w` し、一覧に戻ります。
-4. `ZZ` で jj に結果を渡し、`ZQ` で change を元のままにします。ファイルの上で `=h` を押すと左側を取り、その変更はどれも1つ目に入りません。
+## 9. change を分ける
 
-`=E` を押すと、同じ要領で change の diff を書き換えられます。`a` から選べる `squash:interactive` は、右側に残したものだけを squash します。
+1. `kmkuslsw` で `=S` → 触れたファイルの一覧
+2. `hello.py` で `<CR>` → 新しいタブで左右の diff（右が1つ目の change に入る内容）
+3. 右を書き換えて `:w`、一覧に戻る
+4. `ZZ` → 確定、`ZQ` → 中止
+
+![diff editor（左: 元、右: 1つ目の change）](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/10-split-diff.png)
+
+<sub>一覧で `=h` を押すとそのファイルは左側を取り、変更は1つ目に入りません。`=E` で diff の編集、`a` の `squash:interactive` で部分 squash も同じ要領です。</sub>
 
 ## 10. 衝突を解消する
 
-1. `:JinConflicts` は、衝突を抱えた change を並べます。ここでは merge の `tlkvzzqu` です。
-2. その上で `=m` を押します。jj が vim-jin の merge tool で動き、`C hello.py` という一覧が開きます。
-3. その上で `<CR>` を押すと、タブが開きます。片方の挨拶が左、もう片方が右に並び、その間に jj の衝突マーカー入りのファイルが、書き換えられる形で開きます。
-4. 真ん中の衝突の上で、`=h` で左側、`=l` で右側、`=o` で元の版、`=B` で両方を取れます。手で書き換えてもかまいません。
-5. `:w` してから、一覧で `ZZ` を押します。merge の衝突が解けます。
+1. `:JinConflicts` → 衝突を抱えた `tlkvzzqu`
+2. `=m` → `C hello.py` の一覧
+3. `<CR>` → 左・右・真ん中（編集用）のタブ
+4. 衝突の上で `=h` 左 / `=l` 右 / `=o` 元 / `=B` 両方
+5. `:w` して一覧で `ZZ`
+
+![merge tool（左・真ん中・右）](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/11-merge-diff.png)
 
 ## 11. ブックマークとワークスペース
 
-1. `:JinBookmark` は、`origin` に push 済みで同期している `main` と、まだ push していない `topic` を並べます。パネルには、ブックマークが指す change と、リモートに対してどういう状態かが出ます。
-2. log で change に `x` で mark を付け、`topic` の上で `=M` を押すと、ブックマークが mark を付けた change へ移ります。`=x` でブックマークを消し、`=t` と `=T` でリモートのブックマークの追跡を始めたりやめたりできます。
-3. `:JinWorkspace` は、`default` と `second` を並べます。`<CR>` を押すと、タブページのカレントディレクトリがそのワークスペースのルートに移ります。古くなったワークスペースは `=U` で更新できます。
+- `:JinBookmark` → `main`（同期済み）と `topic`（未 push）
+  - `=M` mark した change へ移動 / `=x` 削除 / `=t` `=T` 追跡の開始 / 終了
+
+  ![:JinBookmark](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/12-bookmark.png)
+
+- `:JinWorkspace` → `default` と `second`
+  - `<CR>` タブの cwd をそのルートへ / `=U` 古くなったワークスペースを更新
 
 ## この先は
 
-- コマンド、view、action、キーのすべてが `:help jin` にあります。
-- どの action も、`<Plug>(jin-action-{name})` で好きなキーに割り当てられます。名前は view で `?` を押すと分かります。
-- 詳細パネルは、`let g:jin_detail = v:false` で隠した状態から始められます。`g:jin_detail_position` で上端や右端、あるいはカーソルを避ける位置に付け替えられ、`g:jin_detail_height` で行数かウィンドウに対する割合を、`g:jin_log_detail_height` などで view ごとの高さを決められます。詳しくは `:help jin-detail` にあります。
-- アイコンは `g:jin_glyphs` で1つずつ変えられます。名前は `:help jin-glyphs` にあります。
-- view は自分のステータスラインを描きます。自前のステータスラインやタブラインには、バッファの jj コマンドを持つ `b:jin_title` が使えます。working copy の change や状態をステータスラインに出す部品は、`:help jin-components` にあります。
+- すべては `:help jin`
+- action は `<Plug>(jin-action-{name})` で好きなキーに割り当て可（名前は `?` で）
+- 詳細パネルの初期状態・位置・高さ → `:help jin-detail`
+- アイコン → `:help jin-glyphs`
+- ステータスライン部品 → `:help jin-components`
