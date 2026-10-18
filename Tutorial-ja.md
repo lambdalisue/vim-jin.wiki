@@ -34,7 +34,7 @@ vim-jin の view のキーは、どれも次の決まりに沿っていて、カ
 
 ## 1. log を読む
 
-`:JinLog` は、あなたの log テンプレートのまま `jj log` を表示します。一番上が working copy の `@` で、`royxmykx`、`znkkpsqq`、`kmkuslsw`（`topic`）という change の並びの上に載っています。脇にある `tlkvzzqu` は、フランス語と日本語の挨拶を merge した change で、衝突を抱えているので `×` が付いています。
+`:JinLog` は、あなたの log テンプレートのまま `jj log` を表示します。一番上が working copy の `@`（`nlrtlrxv`）で、その下に `kmkuslsw`（`topic`）、`znkkpsqq`、`royxmykx` と、親の change が順に並びます。脇にある `tlkvzzqu` は、フランス語と日本語の挨拶を merge した change で、衝突を抱えているので `×` が付いています。
 
 1. `kmkuslsw` の行のどこかにカーソルを置きます。その change の行がまとめて強調され、カーソルがその change の上にあることが分かります。
 2. `<CR>` を押します。`jj show` で、その change の説明文と diff が開きます。

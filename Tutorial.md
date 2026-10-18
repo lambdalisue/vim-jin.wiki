@@ -42,10 +42,10 @@ Press `?` in any view to see what it offers.
 
 ## 1. Read the log
 
-`:JinLog` shows `jj log`, in your own log template. The working copy `@` is
-at the top, on the line of changes `royxmykx`, `znkkpsqq` and `kmkuslsw`
-(`topic`); off to the side, `tlkvzzqu` merges a French and a Japanese
-greeting, and is marked `×`: it holds a conflict.
+`:JinLog` shows `jj log`, in your own log template. The working copy `@`
+(`nlrtlrxv`) is at the top, and its ancestors follow below it: `kmkuslsw`
+(`topic`), `znkkpsqq`, then `royxmykx`; off to the side, `tlkvzzqu` merges
+a French and a Japanese greeting, and is marked `×`: it holds a conflict.
 
 1. Move the cursor anywhere in the lines of `kmkuslsw`. All its lines are
    highlighted: the cursor is on that change.
