@@ -92,13 +92,17 @@ of the same action does the same: `od` in the log.
 
 In the diff of `kmkuslsw`:
 
-1. Put the cursor on an added line, `def goodbye(name):`, and press `<CR>`.
-   `hello.py` opens at that line, as it is in that change (`:JinFile`).
-2. Come back with `<C-o>`, and press `oc` on the same line: the child of
+1. Put the cursor on a line the change left as it was, `def shout(name):`.
+   The panel tells the change that last wrote it, `royxmykx` (feat: greet
+   loudly), and how many lines `hello.py` gained and lost. On the added line
+   `def goodbye(name):` it tells `kmkuslsw` itself, which wrote that line.
+2. On the added line `def goodbye(name):`, press `<CR>`. `hello.py` opens
+   at that line, as it is in that change (`:JinFile`).
+3. Come back with `<C-o>`, and press `oc` on the same line: the child of
    the change, the working copy `nlrtlrxv`, is shown, the cursor still on
    `def goodbye(name):` of `hello.py`. `op` goes to the parent the same way,
    back to `kmkuslsw`.
-3. `]]` and `[[` go between the header of the change and its files.
+4. `]]` and `[[` go between the header of the change and its files.
 
 ## 3. Read a file's history
 

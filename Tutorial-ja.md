@@ -58,9 +58,10 @@ vim-jin の view のキーは、どれも次の決まりに沿っていて、Vim
 
 `kmkuslsw` の diff で、次を試します。
 
-1. 足された行 `def goodbye(name):` にカーソルを置いて `<CR>` を押します。その change の時点の `hello.py` が、その行で開きます（`:JinFile`）。
-2. `<C-o>` で戻り、同じ行で `oc` を押します。その change の子である working copy の `nlrtlrxv` が開き、カーソルは `hello.py` の `def goodbye(name):` に留まったままです。`op` を押すと、同じように親の `kmkuslsw` へ戻れます。
-3. `]]` と `[[` で、change の見出しと、各ファイルの間を移れます。
+1. 変わっていない行 `def shout(name):` にカーソルを置きます。パネルには、その行を最後に書いた change `royxmykx`（feat: greet loudly）と、`hello.py` の追加・削除の行数が出ます。足された行 `def goodbye(name):` に移ると、その行を書いた `kmkuslsw` 自身に変わります。
+2. 足された行 `def goodbye(name):` で `<CR>` を押します。その change の時点の `hello.py` が、その行で開きます（`:JinFile`）。
+3. `<C-o>` で戻り、同じ行で `oc` を押します。その change の子である working copy の `nlrtlrxv` が開き、カーソルは `hello.py` の `def goodbye(name):` に留まったままです。`op` を押すと、同じように親の `kmkuslsw` へ戻れます。
+4. `]]` と `[[` で、change の見出しと、各ファイルの間を移れます。
 
 ## 3. ファイルの履歴を読む
 
