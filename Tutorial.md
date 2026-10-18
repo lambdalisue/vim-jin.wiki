@@ -97,10 +97,12 @@ When a change has several parents, like the merge `tlkvzzqu`, you pick where to 
 `kmkuslsw` was described three times and edited once.
 
 1. `oe` on `kmkuslsw` in `:JinLog` → its versions (`:JinEvolog`)
-2. `<CR>` → how it differs from the version before (`jj interdiff`)
+2. `<CR>` on the line of `kmkuslsw/1` → how it differs from the version before (`jj interdiff`): `bye` became `goodbye`
 3. `<C-o>` back, then `<S-CR>` → the version itself
 
 ![:JinEvolog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/05-evolog.png)
+
+<sub>`<CR>` on the top version shows only the words added to the description, " to a name", in color.</sub>
 
 ## 5. See what was done to the repository
 

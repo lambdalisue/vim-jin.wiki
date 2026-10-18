@@ -97,10 +97,12 @@ merge の `tlkvzzqu` のように親が複数あるときは、遡る先を選�
 `kmkuslsw` は説明文を3回、中身を1回書き換えてあります。
 
 1. `:JinLog` の `kmkuslsw` で `oe` → 版の一覧（`:JinEvolog`）
-2. `<CR>` → 1つ前の版との差分（`jj interdiff`）
+2. `kmkuslsw/1` の行で `<CR>` → 1つ前の版との差分（`jj interdiff`）。`bye` が `goodbye` に書き換わっている
 3. `<C-o>` で戻って `<S-CR>` → その版そのもの
 
 ![:JinEvolog](https://raw.githubusercontent.com/wiki/lambdalisue/vim-jin/images/tutorial/05-evolog.png)
+
+<sub>一番上の版で `<CR>` を押すと、説明文に足された「to a name」だけが色付きで出ます。</sub>
 
 ## 5. 操作の履歴
 
