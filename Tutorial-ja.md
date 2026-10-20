@@ -9,8 +9,14 @@ git clone https://github.com/lambdalisue/vim-jin-test
 cd vim-jin-test
 ./setup.sh
 cd playground/repo
+jj config set --repo 'revset-aliases."immutable_heads()"' 'builtin_immutable_heads()'
 nvim +JinLog            # または vim +JinLog
 ```
+
+> [!NOTE]
+> 練習用リポジトリでは、`immutable_heads()` を jj の標準設定に揃えます。
+> 他の作者の change を保護するユーザー設定があっても、7以降の書き換えを試せます。
+> この設定は練習用リポジトリだけに適用され、`main` とその祖先は引き続き保護されます。
 
 > [!NOTE]
 > 必要なもの: jj 0.46、Git、Neovim 0.10+ または `+lua` 付き Vim 9.0.0067+
